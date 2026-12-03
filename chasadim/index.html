@@ -28,8 +28,20 @@ a.it .t{font-size:18px}
 .nav{display:flex;justify-content:space-between;gap:10px;margin:26px 0 0;font:15px Heebo,Arial,sans-serif}
 .nav a,.back{color:var(--acc)}
 .back{font:15px Heebo,Arial,sans-serif}
-.play{margin:6px 0 18px;font:15px Heebo,Arial,sans-serif}.play audio{width:100%}
-.play button{padding:10px 18px;font:700 16px Heebo,Arial,sans-serif;border:0;border-radius:999px;background:var(--acc);color:#fff;cursor:pointer}
+.play{margin:6px 0 18px;font:15px Heebo,Arial,sans-serif}
+body.playing{padding-bottom:150px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top:2px solid var(--acc);box-shadow:0 -4px 16px rgba(0,0,0,.15);
+  padding:8px 12px 10px;font:15px/1.4 Heebo,Arial,sans-serif}
+#bar .in{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#bar .tt{flex:1 1 100%;font-weight:700;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar audio{flex:1 1 100%;width:100%;height:40px}
+#bar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:14px Heebo,Arial,sans-serif;cursor:pointer}
+#bar button.on{background:#1e1b4b;color:#fde68a;border-color:#1e1b4b}
+#bar .st{color:var(--muted);font-size:13px}
+#sm{display:none;flex-basis:100%;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid var(--line);border-radius:12px}
+#sm.open{display:flex} #sm b{flex-basis:100%;font-size:13px;color:var(--muted);font-weight:400}
+#sm button.sel{font-weight:700;color:var(--acc)}
+.play button,.allbtn{padding:10px 18px;font:700 16px Heebo,Arial,sans-serif;border:0;border-radius:999px;background:var(--acc);color:#fff;cursor:pointer}
 form{background:var(--card);padding:28px 24px;border-radius:16px;border:1px solid var(--line);max-width:360px;margin:40px auto;text-align:center;font-family:Heebo,Arial,sans-serif}
 form input{width:100%;padding:12px;font-size:18px;border:2px solid var(--line);border-radius:10px;text-align:center;direction:ltr;background:var(--bg);color:var(--ink)}
 form button{margin-top:12px;width:100%;padding:12px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
@@ -41,6 +53,18 @@ form button{margin-top:12px;width:100%;padding:12px;font-size:17px;font-weight:7
 <main id="m"></main>
 <p style="text-align:center;margin-top:34px"><a class="back" href="../index.html">← לספרייה המוגנת</a></p>
 </div>
+<div id="bar" hidden><div class="in">
+<div class="tt" id="bt"></div>
+<audio id="au" controls preload="auto"></audio>
+<button id="bn" title="לסיפור הבא">⏭ הבא</button>
+<button id="ba" class="on" title="כשסיפור נגמר – מתחיל הסיפור של היום שאחריו">🔁 מעבר אוטומטי</button>
+<button id="bs" title="טיימר שינה – ההשמעה תיעצר לבד">🌙 מצב שינה</button>
+<span class="st" id="bst"></span>
+<div id="sm"><b>ההשמעה תיעצר בעוד…</b>
+<button data-m="5">5 דקות</button><button data-m="10">10 דקות</button><button data-m="15">15 דקות</button><button data-m="20">20 דקות</button>
+<button data-m="30">30 דקות</button><button data-m="45">45 דקות</button><button data-m="60">שעה</button><button data-m="90">שעה וחצי</button>
+<button data-m="end">בסוף הסיפור הזה</button><button data-m="0">כיבוי הטיימר</button></div>
+</div></div>
 <script>
 (() => {
 const W = {"s": "Q+RLfxvZ6m1MAKeOIemCNg==", "r": 600000, "i": "vm0XZABpNmml0g3+", "c": "hK9h8vQoeECNsA9hwcDik8G65dGUFjwq/+cf8+TrvtMA6LIYDrfCWCYzpsi6eJNh"};
@@ -64,6 +88,8 @@ const day = h => h.split(" ")[0];
 function list() {
   const q = (document.getElementById("q") || {}).value || "";
   let out = '<input id="q" placeholder="חיפוש בכותרות…" value="' + esc(q) + '">', cur = "";
+  const first = LIST.filter(x => x.a).slice(-1)[0];
+  if (first) out += '<p style="text-align:center"><button class="allbtn" id="pall">▶ השמעה רצופה – מהסיפור הראשון</button></p>';
   for (const x of LIST.filter(x => !q || x.title.includes(q) || x.heb.includes(q))) {
     if (month(x.heb) !== cur) { cur = month(x.heb); out += '<div class="month">' + esc(cur) + "</div>"; }
     const g = x.date.split("-").reverse().join(".");
@@ -72,6 +98,7 @@ function list() {
   }
   if (!LIST.length) out += "<p>עוד אין כאן סיפורים. הראשון יגיע הערב בעזרת ה'.</p>";
   const m = document.getElementById("m"); m.innerHTML = out;
+  const pa = document.getElementById("pall"); if (pa) pa.onclick = () => play(first.date);
   const qi = document.getElementById("q"); qi.oninput = () => { list(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
 }
 async function story(iso) {
@@ -86,18 +113,87 @@ async function story(iso) {
     (older ? '<a href="#' + older.date + '">→ ' + esc(older.heb) + "</a>" : "") + "</span><span>" +
     (newer ? '<a href="#' + newer.date + '">' + esc(newer.heb) + " ←</a>" : "") + "</span></div></article>";
   const pb = document.getElementById("pb");
-  if (pb) pb.onclick = async () => {
-    const ps = document.getElementById("ps"); pb.disabled = true; ps.textContent = " טוען את ההקלטה…";
-    try {
-      const buf = new Uint8Array(await (await fetch(s.audio)).arrayBuffer());
-      const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:buf.slice(0, 12)}, K, buf.slice(12));
-      const au = document.createElement("audio"); au.controls = true;
-      au.src = URL.createObjectURL(new Blob([pt], {type:"audio/mpeg"}));
-      pb.parentNode.replaceChildren(au); au.play().catch(() => {});
-    } catch (_) { ps.textContent = " ההקלטה לא נטענה"; pb.disabled = false; }
-  };
+  if (pb) pb.onclick = () => play(iso);
   scrollTo(0, 0);
 }
+
+// --- the player: one bar at the bottom that stays while moving between stories (3.12, the user: "מצב שינה, ושיעבור
+// מסיפור לסיפור אוטומטית"). Auto-advance goes forward in time: after a day's story comes the next day's.
+const au = document.getElementById("au"), bar = document.getElementById("bar"), bst = document.getElementById("bst");
+const blobs = new Map();          // iso -> Promise<blob URL>  (decrypted once; the next one is prepared in advance)
+let cur = null, auto = true;
+const say = t => { bst.textContent = t; clearTimeout(say.t); if (t) say.t = setTimeout(() => { bst.textContent = ""; }, 5000); };
+function audioUrl(iso) {
+  if (!blobs.has(iso)) blobs.set(iso, (async () => {
+    const s = await get(iso + ".json");
+    const buf = new Uint8Array(await (await fetch(s.audio)).arrayBuffer());
+    const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:buf.slice(0, 12)}, K, buf.slice(12));
+    return URL.createObjectURL(new Blob([pt], {type:"audio/mpeg"}));
+  })().catch(e => { blobs.delete(iso); throw e; }));
+  return blobs.get(iso);
+}
+function nextOf(iso) {            // LIST is newest first: the next day is the one before it in the list
+  const i = LIST.findIndex(x => x.date === iso);
+  for (let j = i - 1; j >= 0; j--) if (LIST[j].a) return LIST[j].date;
+  return null;
+}
+async function play(iso) {
+  const x = LIST.find(y => y.date === iso); if (!x) return;
+  cur = iso; bar.hidden = false; document.body.classList.add("playing");
+  document.getElementById("bt").textContent = "🎧 " + x.heb + " – " + x.title;
+  if (location.hash.slice(1) !== iso) location.hash = iso;   // the text follows the recording
+  say("טוען את ההקלטה…");
+  try {
+    const u = await audioUrl(iso);
+    if (cur !== iso) return;
+    au.src = u; au.volume = 1; await au.play().catch(() => {}); say("");
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({title: x.title, artist: "החסדים שלי", album: x.heb});
+      navigator.mediaSession.setActionHandler("nexttrack", () => { const n = nextOf(cur); if (n) play(n); });
+    }
+    const n = nextOf(iso); if (n) audioUrl(n).catch(() => {});   // ready before this one ends
+  } catch (_) { say("ההקלטה לא נטענה"); }
+}
+document.getElementById("bn").onclick = () => { const n = cur && nextOf(cur); if (n) play(n); else say("זה הסיפור האחרון"); };
+const ba = document.getElementById("ba");
+ba.onclick = () => { auto = !auto; ba.classList.toggle("on", auto); say(auto ? "🔁 בסוף כל סיפור יתחיל הבא" : "המעבר האוטומטי כבוי"); };
+
+// sleep timer (like the library's other players): clock time, also while paused; fades out over the last 10 seconds
+const bs = document.getElementById("bs"), sm = document.getElementById("sm");
+let at = 0, atEnd = false, tick = null;
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function label() {
+  bs.classList.toggle("on", !!(at || atEnd));
+  bs.textContent = atEnd ? "🌙 בסוף הסיפור" : at ? "🌙 " + fmt((at - Date.now()) / 1000) : "🌙 מצב שינה";
+}
+function stopTimer() {
+  clearInterval(tick); tick = null; at = 0; atEnd = false; au.volume = 1;
+  sm.querySelectorAll("button").forEach(x => x.classList.remove("sel")); label();
+}
+function sleepNow(msg) { au.pause(); stopTimer(); say(msg); }
+function setTimer(v) {
+  stopTimer();
+  if (v === "0") return say("הטיימר כבוי");
+  if (v === "end") atEnd = true;
+  else {
+    at = Date.now() + (+v) * 60000;
+    tick = setInterval(() => {
+      const left = (at - Date.now()) / 1000;
+      if (left <= 0) return sleepNow("🌙 ההשמעה נעצרה – לילה טוב");
+      au.volume = left < 10 ? Math.max(0, left / 10) : 1; label();
+    }, 500);
+  }
+  sm.querySelector('button[data-m="' + v + '"]').classList.add("sel");
+  label(); say(v === "end" ? "🌙 ההשמעה תיעצר בסוף הסיפור הזה" : "🌙 ההשמעה תיעצר בעוד " + v + " דקות");
+}
+bs.onclick = e => { e.stopPropagation(); sm.classList.toggle("open"); };
+sm.onclick = e => { const x = e.target.closest("button"); if (!x) return; e.stopPropagation(); sm.classList.remove("open"); setTimer(x.dataset.m); };
+document.addEventListener("click", () => sm.classList.remove("open"));
+au.addEventListener("ended", () => {
+  if (atEnd) return sleepNow("🌙 הסיפור הסתיים – לילה טוב");
+  const n = auto && nextOf(cur);
+  if (n) play(n); else if (auto) say("זה היה הסיפור האחרון");
+});
 async function route() {
   const h = location.hash.slice(1);
   try { if (/^\d{4}-\d\d-\d\d$/.test(h)) await story(h); else list(); }
