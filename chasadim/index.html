@@ -13,7 +13,11 @@ header{text-align:center;margin:10px 0 26px}
 header h1{margin:0;font-size:40px;color:var(--acc);letter-spacing:1px}
 header p{margin:4px 0 0;color:var(--muted);font:16px/1.6 Heebo,Arial,sans-serif}
 #q{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px Heebo,Arial,sans-serif;margin-bottom:16px}
-.month{font:700 15px Heebo,Arial,sans-serif;color:var(--muted);margin:22px 4px 8px}
+.month{font:700 20px Heebo,Arial,sans-serif;color:var(--acc);margin:28px 0 10px;padding:8px 14px;background:var(--soft);border-radius:12px;scroll-margin-top:10px}
+.month small{font-weight:400;font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.chips a{padding:6px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:15px Heebo,Arial,sans-serif}
+.chips small{color:var(--muted)}
 a.it{display:flex;gap:14px;align-items:baseline;padding:13px 16px;margin:8px 0;background:var(--card);border-radius:12px;
   border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 a.it:hover{border-color:var(--acc)}
@@ -90,8 +94,14 @@ function list() {
   let out = '<input id="q" placeholder="חיפוש בכותרות…" value="' + esc(q) + '">', cur = "";
   const first = LIST.filter(x => x.a).slice(-1)[0];
   if (first) out += '<p style="text-align:center"><button class="allbtn" id="pall">▶ השמעה רצופה – מהסיפור הראשון</button></p>';
-  for (const x of LIST.filter(x => !q || x.title.includes(q) || x.heb.includes(q))) {
-    if (month(x.heb) !== cur) { cur = month(x.heb); out += '<div class="month">' + esc(cur) + "</div>"; }
+  const shown = LIST.filter(x => !q || x.title.includes(q) || x.heb.includes(q));
+  const months = [...new Set(shown.map(x => month(x.heb)))];   // newest first
+  const count = mo => shown.filter(x => month(x.heb) === mo).length;
+  if (months.length > 1) out += '<div class="chips">' + months.map((mo, i) =>
+    '<a href="#" data-mo="' + i + '">' + esc(mo) + " <small>" + count(mo) + "</small></a>").join("") + "</div>";
+  for (const x of shown) {
+    if (month(x.heb) !== cur) { cur = month(x.heb);
+      out += '<div class="month" id="mo-' + months.indexOf(cur) + '">📅 ' + esc(cur) + ' <small>· ' + count(cur) + " סיפורים</small></div>"; }
     const g = x.date.split("-").reverse().join(".");
     out += '<a class="it" href="#' + x.date + '"><span class="d">' + esc(x.heb) + '</span><span class="t">' + esc(x.title) + (x.a ? " 🎧" : "") +
            ' <small style="color:var(--muted);font:13px Heebo,Arial,sans-serif">' + g + "</small></span></a>";
@@ -99,6 +109,8 @@ function list() {
   if (!LIST.length) out += "<p>עוד אין כאן סיפורים. הראשון יגיע הערב בעזרת ה'.</p>";
   const m = document.getElementById("m"); m.innerHTML = out;
   const pa = document.getElementById("pall"); if (pa) pa.onclick = () => play(first.date);
+  m.querySelectorAll(".chips a").forEach(a => a.onclick = e => { e.preventDefault();
+    document.getElementById("mo-" + a.dataset.mo).scrollIntoView({behavior: "smooth"}); });
   const qi = document.getElementById("q"); qi.oninput = () => { list(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
 }
 async function story(iso) {
