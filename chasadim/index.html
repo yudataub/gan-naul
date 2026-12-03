@@ -28,6 +28,8 @@ a.it .t{font-size:18px}
 .nav{display:flex;justify-content:space-between;gap:10px;margin:26px 0 0;font:15px Heebo,Arial,sans-serif}
 .nav a,.back{color:var(--acc)}
 .back{font:15px Heebo,Arial,sans-serif}
+.play{margin:6px 0 18px;font:15px Heebo,Arial,sans-serif}.play audio{width:100%}
+.play button{padding:10px 18px;font:700 16px Heebo,Arial,sans-serif;border:0;border-radius:999px;background:var(--acc);color:#fff;cursor:pointer}
 form{background:var(--card);padding:28px 24px;border-radius:16px;border:1px solid var(--line);max-width:360px;margin:40px auto;text-align:center;font-family:Heebo,Arial,sans-serif}
 form input{width:100%;padding:12px;font-size:18px;border:2px solid var(--line);border-radius:10px;text-align:center;direction:ltr;background:var(--bg);color:var(--ink)}
 form button{margin-top:12px;width:100%;padding:12px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
@@ -65,7 +67,7 @@ function list() {
   for (const x of LIST.filter(x => !q || x.title.includes(q) || x.heb.includes(q))) {
     if (month(x.heb) !== cur) { cur = month(x.heb); out += '<div class="month">' + esc(cur) + "</div>"; }
     const g = x.date.split("-").reverse().join(".");
-    out += '<a class="it" href="#' + x.date + '"><span class="d">' + esc(x.heb) + '</span><span class="t">' + esc(x.title) +
+    out += '<a class="it" href="#' + x.date + '"><span class="d">' + esc(x.heb) + '</span><span class="t">' + esc(x.title) + (x.a ? " 🎧" : "") +
            ' <small style="color:var(--muted);font:13px Heebo,Arial,sans-serif">' + g + "</small></span></a>";
   }
   if (!LIST.length) out += "<p>עוד אין כאן סיפורים. הראשון יגיע הערב בעזרת ה'.</p>";
@@ -78,10 +80,22 @@ async function story(iso) {
   const i = LIST.findIndex(x => x.date === iso), newer = LIST[i - 1], older = LIST[i + 1];
   document.getElementById("m").innerHTML = '<article class="story"><a class="back" href="#">← כל הסיפורים</a>' +
     '<div class="ln" style="margin-top:14px">' + esc(s.line || s.heb) + "</div><h2>" + esc(s.title) + "</h2>" +
+    (s.audio ? '<div class="play"><button id="pb">🎧 להאזנה לסיפור</button><span id="ps"></span></div>' : "") +
     s.paras.map(p => "<p>" + esc(p) + "</p>").join("") + box("מה נוצר היום", s.items, "b") +
     s.plan.map(([h, xs]) => box(h, xs, "")).join("") + '<div class="nav"><span>' +
     (older ? '<a href="#' + older.date + '">→ ' + esc(older.heb) + "</a>" : "") + "</span><span>" +
     (newer ? '<a href="#' + newer.date + '">' + esc(newer.heb) + " ←</a>" : "") + "</span></div></article>";
+  const pb = document.getElementById("pb");
+  if (pb) pb.onclick = async () => {
+    const ps = document.getElementById("ps"); pb.disabled = true; ps.textContent = " טוען את ההקלטה…";
+    try {
+      const buf = new Uint8Array(await (await fetch(s.audio)).arrayBuffer());
+      const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:buf.slice(0, 12)}, K, buf.slice(12));
+      const au = document.createElement("audio"); au.controls = true;
+      au.src = URL.createObjectURL(new Blob([pt], {type:"audio/mpeg"}));
+      pb.parentNode.replaceChildren(au); au.play().catch(() => {});
+    } catch (_) { ps.textContent = " ההקלטה לא נטענה"; pb.disabled = false; }
+  };
   scrollTo(0, 0);
 }
 async function route() {
