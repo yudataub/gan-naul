@@ -138,7 +138,12 @@ const say = t => { bst.textContent = t; clearTimeout(say.t); if (t) say.t = setT
 function audioUrl(iso) {
   if (!blobs.has(iso)) blobs.set(iso, (async () => {
     const s = await get(iso + ".json");
-    const buf = new Uint8Array(await (await fetch(s.audio)).arrayBuffer());
+    // yudataub.github.io answers 301 to www.kol-toda.co.il without CORS headers, so the browser refuses the cross-site
+    // fetch (3.12: no recording played). The page itself is served from that same domain: take the path only.
+    const src = s.audio.replace(/^https:\/\/yudataub\.github\.io\//, "/");
+    const r = await fetch(src);
+    if (!r.ok) throw new Error("audio " + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
     const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:buf.slice(0, 12)}, K, buf.slice(12));
     return URL.createObjectURL(new Blob([pt], {type:"audio/mpeg"}));
   })().catch(e => { blobs.delete(iso); throw e; }));
