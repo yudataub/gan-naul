@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>החסדים שלי</title>
+<style>
+:root{--bg:#fbf7ef;--card:#fff;--ink:#2b2520;--muted:#7a6f63;--acc:#b45309;--soft:#fdf1dc;--blue:#eef3fb;--line:#eadfcc}
+@media (prefers-color-scheme:dark){:root{--bg:#191612;--card:#242019;--ink:#efe7da;--muted:#b3a692;--acc:#f0a54a;--soft:#2f2719;--blue:#1d2433;--line:#3a3226}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Frank Ruhl Libre",David,Georgia,serif}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+header{text-align:center;margin:10px 0 26px}
+header h1{margin:0;font-size:40px;color:var(--acc);letter-spacing:1px}
+header p{margin:4px 0 0;color:var(--muted);font:16px/1.6 Heebo,Arial,sans-serif}
+#q{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px Heebo,Arial,sans-serif;margin-bottom:16px}
+.month{font:700 15px Heebo,Arial,sans-serif;color:var(--muted);margin:22px 4px 8px}
+a.it{display:flex;gap:14px;align-items:baseline;padding:13px 16px;margin:8px 0;background:var(--card);border-radius:12px;
+  border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+a.it:hover{border-color:var(--acc)}
+a.it .d{font:700 15px Heebo,Arial,sans-serif;color:var(--acc);min-width:112px}
+a.it .t{font-size:18px}
+.story h2{font-size:30px;line-height:1.35;margin:6px 0 4px;color:var(--acc)}
+.story .ln{color:var(--muted);font:15px Heebo,Arial,sans-serif}
+.story p{margin:0 0 16px;text-align:justify}
+.box{border-radius:12px;padding:12px 18px;margin-top:20px;background:var(--soft);font:16px/1.7 Heebo,Arial,sans-serif}
+.box.b{background:var(--blue)} .box b{display:block;margin-bottom:4px}
+.box ul{margin:4px 0;padding-inline-start:20px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:26px 0 0;font:15px Heebo,Arial,sans-serif}
+.nav a,.back{color:var(--acc)}
+.back{font:15px Heebo,Arial,sans-serif}
+form{background:var(--card);padding:28px 24px;border-radius:16px;border:1px solid var(--line);max-width:360px;margin:40px auto;text-align:center;font-family:Heebo,Arial,sans-serif}
+form input{width:100%;padding:12px;font-size:18px;border:2px solid var(--line);border-radius:10px;text-align:center;direction:ltr;background:var(--bg);color:var(--ink)}
+form button{margin-top:12px;width:100%;padding:12px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+#e{color:#dc2626;min-height:22px;margin-top:8px}
+</style></head><body><div class="wrap">
+<header><h1>💛 החסדים שלי</h1><p>סיפור של כל יום – מה זכינו ליצור, ואיך הקב"ה ליווה אותנו בכל צעד</p></header>
+<form id="f" autocomplete="off" hidden><p>🔒 הכניסו את קוד הגישה של הספרייה</p>
+<input id="k" type="password" aria-label="קוד גישה"><button>כניסה</button><div id="e"></div></form>
+<main id="m"></main>
+<p style="text-align:center;margin-top:34px"><a class="back" href="../index.html">← לספרייה המוגנת</a></p>
+</div>
+<script>
+(() => {
+const W = {"s": "Q+RLfxvZ6m1MAKeOIemCNg==", "r": 600000, "i": "vm0XZABpNmml0g3+", "c": "hK9h8vQoeECNsA9hwcDik8G65dGUFjwq/+cf8+TrvtMA6LIYDrfCWCYzpsi6eJNh"};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let K = null, LIST = [];
+async function unwrap(code) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+  const kk = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(W.s), iterations:W.r, hash:"SHA-256"}, base,
+                                           {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const raw = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(W.i)}, kk, b64(W.c));
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+}
+async function get(name) {
+  const d = await (await fetch(name + "?v=" + Date.now(), {cache:"no-store"})).json();
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(d.i)}, K, b64(d.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const month = h => h.split(" ").slice(1).join(" ");   // "י״ב כסלו תשפ״ז" -> "כסלו תשפ״ז"
+const day = h => h.split(" ")[0];
+function list() {
+  const q = (document.getElementById("q") || {}).value || "";
+  let out = '<input id="q" placeholder="חיפוש בכותרות…" value="' + esc(q) + '">', cur = "";
+  for (const x of LIST.filter(x => !q || x.title.includes(q) || x.heb.includes(q))) {
+    if (month(x.heb) !== cur) { cur = month(x.heb); out += '<div class="month">' + esc(cur) + "</div>"; }
+    const g = x.date.split("-").reverse().join(".");
+    out += '<a class="it" href="#' + x.date + '"><span class="d">' + esc(x.heb) + '</span><span class="t">' + esc(x.title) +
+           ' <small style="color:var(--muted);font:13px Heebo,Arial,sans-serif">' + g + "</small></span></a>";
+  }
+  if (!LIST.length) out += "<p>עוד אין כאן סיפורים. הראשון יגיע הערב בעזרת ה'.</p>";
+  const m = document.getElementById("m"); m.innerHTML = out;
+  const qi = document.getElementById("q"); qi.oninput = () => { list(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+}
+async function story(iso) {
+  const s = await get(iso + ".json");
+  const box = (h, xs, c) => xs && xs.length ? '<div class="box ' + c + '"><b>' + esc(h) + "</b><ul>" + xs.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" : "";
+  const i = LIST.findIndex(x => x.date === iso), newer = LIST[i - 1], older = LIST[i + 1];
+  document.getElementById("m").innerHTML = '<article class="story"><a class="back" href="#">← כל הסיפורים</a>' +
+    '<div class="ln" style="margin-top:14px">' + esc(s.line || s.heb) + "</div><h2>" + esc(s.title) + "</h2>" +
+    s.paras.map(p => "<p>" + esc(p) + "</p>").join("") + box("מה נוצר היום", s.items, "b") +
+    s.plan.map(([h, xs]) => box(h, xs, "")).join("") + '<div class="nav"><span>' +
+    (older ? '<a href="#' + older.date + '">→ ' + esc(older.heb) + "</a>" : "") + "</span><span>" +
+    (newer ? '<a href="#' + newer.date + '">' + esc(newer.heb) + " ←</a>" : "") + "</span></div></article>";
+  scrollTo(0, 0);
+}
+async function route() {
+  const h = location.hash.slice(1);
+  try { if (/^\d{4}-\d\d-\d\d$/.test(h)) await story(h); else list(); }
+  catch (_) { document.getElementById("m").innerHTML = "<p>הסיפור לא נמצא.</p>"; }
+}
+async function go(code, quiet) {
+  const e = document.getElementById("e");
+  try {
+    K = await unwrap(code);
+    try { sessionStorage.setItem("kz", code); } catch (_) {}
+    document.getElementById("f").hidden = true;
+    LIST = await get("list.json").catch(() => []);
+    addEventListener("hashchange", route); route();
+  } catch (_) {
+    document.getElementById("f").hidden = false;
+    if (!quiet) e.textContent = "קוד שגוי";
+  }
+}
+document.getElementById("f").addEventListener("submit", ev => { ev.preventDefault(); go(document.getElementById("k").value.trim()); });
+let saved = null; try { saved = sessionStorage.getItem("kz"); } catch (_) {}
+if (saved) go(saved, true); else document.getElementById("f").hidden = false;
+})();
+</script>
+</body></html>
