@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>דף מוגן</title>
+<style>
+:root{--bg:#f6f3fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--acc:#6d28d9}
+@media (prefers-color-scheme:dark){:root{--bg:#15131c;--card:#221f2c;--ink:#ece8f6;--muted:#a49cbb;--acc:#a78bfa}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,Arial,sans-serif}
+form{background:var(--card);padding:30px 26px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.12);width:min(360px,92vw);text-align:center}
+h1{margin:0 0 6px;font-size:24px} p{margin:0 0 18px;color:var(--muted);font-size:15px}
+input{width:100%;box-sizing:border-box;padding:12px 14px;font-size:18px;border:2px solid #d8cff0;border-radius:10px;text-align:center;direction:ltr}
+button{margin-top:14px;width:100%;padding:12px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+#e{color:#dc2626;min-height:24px;margin-top:10px;font-size:15px}
+</style></head><body>
+<form id="f" autocomplete="off">
+<h1>🔒 דף מוגן</h1><p>הכניסו את קוד הגישה</p>
+<input id="k" type="password" autofocus aria-label="קוד גישה">
+<button>כניסה</button><div id="e"></div>
+</form>
+<script>
+const D = {"s": "7y5e0CHgNF7Ap8htkzyTBQ==", "i": "207HfTuaMVahZHFU", "c": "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", "r": 600000, "z": 1};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function open_(code) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(D.s), iterations: D.r, hash: "SHA-256"},
+                                             base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(D.i)}, key, b64(D.c));
+  if (D.z) return await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return new TextDecoder().decode(pt);
+}
+async function go(code, quiet) {
+  const e = document.getElementById("e");
+  if (!quiet) e.textContent = "פותח…";
+  try {
+    const page = await open_(code);
+    try { sessionStorage.setItem("kz", code); } catch (_) {}
+    document.open(); document.write(page); document.close();
+  } catch (_) {
+    try { sessionStorage.removeItem("kz"); } catch (_) {}
+    if (!quiet) e.textContent = "קוד שגוי";
+  }
+}
+if (!window.crypto || !crypto.subtle) document.getElementById("e").textContent = "הדפדפן לא תומך בפתיחת הדף";
+document.getElementById("f").addEventListener("submit", ev => { ev.preventDefault(); go(document.getElementById("k").value.trim()); });
+let saved = null; try { saved = sessionStorage.getItem("kz"); } catch (_) {}
+if (saved) go(saved, true);
+</script>
+</body></html>
