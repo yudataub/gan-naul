@@ -3,6 +3,7 @@
 //    ל-sessionStorage "kz", כך שתבנית הנעילה הרגילה נפתחת לבד. התבניות עצמן (build_locked, gdecks_build,
 //    daily-story/library.py) לא שונו.
 // 2. דפים: קודם רשת (עם השהיה קצרה), ואם אין – מהזיכרון. תמונות, גופנים, קובצי PDF מוצפנים: מהזיכרון, ומתעדכנים ברקע.
+// (v2 10.12: מסך מלא)
 // 3. הקלטות (בקשות Range) עוברות ישר לרשת.
 const PAGES = "gn-pages-v1", MEDIA = "gn-media-v1";
 const SHELL = ["app.html", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png"];

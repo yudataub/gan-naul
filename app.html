@@ -94,7 +94,7 @@ a.lnk{color:var(--muted);font-size:14px}
 const $ = id => document.getElementById(id);
 const PAGES = "gn-pages-v1";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const standalone = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
 const ls = {get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } },
             set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} },
             del: k => { try { localStorage.removeItem(k); } catch (_) {} }};
