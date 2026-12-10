@@ -11,7 +11,7 @@ const INJ = '<script>try{if(!sessionStorage.getItem("kz")){var k=localStorage.ge
   '(function(){var oc=document.close;document.close=function(){var r=oc.apply(document,arguments);try{' +
   'if(!location.pathname.endsWith("/app.html")&&!document.getElementById("gn-home")){var a=document.createElement("a");a.id="gn-home";a.href=new URL("app.html",self.GN_BASE).href;a.textContent="🏠";a.title="לדף הבית של האפליקציה";' +
   'a.style.cssText="position:fixed;bottom:14px;left:14px;z-index:2147483647;width:48px;height:48px;border-radius:50%;background:#6d28d9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:.85";' +
-  'if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.body.appendChild(a)}}catch(e){}return r}})()</script>';
+  'if(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone)document.body.appendChild(a)}}catch(e){}return r}})()</script>';
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(PAGES).then(c => c.addAll(SHELL)).catch(() => {}));
