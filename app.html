@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>הספרייה</title>
+<meta name="description" content="אפליקציית הספרייה לטאבלט.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4c1d95">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הספרייה">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" href="app-icon-192.png">
+<style>
+:root{--bg:#f6f3fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--acc:#6d28d9;--acc2:#be185d;--line:#e5def5}
+@media (prefers-color-scheme:dark){:root{--bg:#15131c;--card:#221f2c;--ink:#ece8f6;--muted:#a49cbb;--acc:#a78bfa;--acc2:#f472b6;--line:#3a3448}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.6 Heebo,Arial,sans-serif;
+     padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:860px;margin:0 auto;padding:22px 0 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+header img{width:56px;height:56px;border-radius:14px}
+h1{margin:0;font-size:26px;line-height:1.2}
+.sub{color:var(--muted);font-size:15px}
+.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 6px 24px rgba(0,0,0,.08);margin:16px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tile{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:22px 20px;text-decoration:none;color:var(--ink);
+      box-shadow:0 6px 24px rgba(0,0,0,.08);border:2px solid transparent;font-weight:700;font-size:20px;min-height:96px}
+.tile:active{border-color:var(--acc)}
+.tile .e{font-size:38px}
+.tile small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.tile.main{grid-column:1/-1;background:linear-gradient(135deg,#4c1d95,#be185d);color:#fff;font-size:24px;min-height:120px}
+.tile.main small{color:#f5e8ff}
+input{width:100%;padding:14px;font-size:20px;border:2px solid var(--line);border-radius:12px;text-align:center;direction:ltr;background:var(--card);color:var(--ink)}
+button{padding:13px 20px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#err{color:#dc2626;min-height:26px;margin-top:8px}
+.bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.muted{color:var(--muted);font-size:15px}
+.hide{display:none!important}
+h2{font-size:20px;margin:0 0 8px}
+ol{margin:6px 0;padding-inline-start:22px}
+.small{font-size:14px}
+a.lnk{color:var(--muted);font-size:14px}
+</style></head><body><main>
+
+<header><img src="app-icon-192.png" alt=""><div><h1>ספריית הזוגיות והקדושה</h1><div class="sub" id="mode"></div></div></header>
+
+<!-- כניסה ראשונה: קוד פעם אחת -->
+<section id="login" class="card hide">
+  <h2>🔒 התקנה – קוד הגישה, פעם אחת בלבד</h2>
+  <p class="muted">אחרי הקוד הוא נשמר בטאבלט, וכל הספרים נפתחים מעכשיו בלי לשאול שוב.</p>
+  <form id="f" autocomplete="off"><input id="k" type="password" aria-label="קוד גישה" placeholder="קוד הגישה">
+  <div class="row" style="margin-top:12px"><button style="flex:1">כניסה ושמירה בטאבלט</button></div>
+  <div id="err"></div></form>
+</section>
+
+<section id="home" class="hide">
+  <div class="tiles">
+    <a class="tile main" href="xcatalog-zugiut.html"><span class="e">📚</span><span>ספריית הזוגיות והקדושה<small>ספרי הפירות, המדריכים, הספרים שנעשו ממצגות</small></span></a>
+    <a class="tile" href="xknowledge-torah.html"><span class="e">📜</span><span>אוצר המקורות<small>המקורות של ספרי הזוגיות</small></span></a>
+    <a class="tile" href="gdecks/index.html"><span class="e">🗂️</span><span>כל המצגות<small>לפי נושאים ותת-נושאים</small></span></a>
+    <a class="tile" href="index.html"><span class="e">🔐</span><span>כל הדפים המוגנים<small>הרשימה המלאה</small></span></a>
+  </div>
+
+  <div id="install" class="card hide">
+    <h2>📲 התקנה כאפליקציה</h2>
+    <div id="inst-android" class="hide"><p class="muted">לחיצה אחת – והספרייה מקבלת אייקון במסך הבית של הטאבלט.</p>
+      <button id="inst-btn">התקנת האפליקציה</button></div>
+    <div id="inst-ios" class="hide"><ol class="small">
+      <li>לוחצים על כפתור השיתוף <b>⬆︎</b> בספארי (למעלה או למטה).</li>
+      <li>בוחרים <b>"הוסף למסך הבית"</b>, ואז <b>"הוסף"</b>.</li>
+      <li>פותחים את האייקון "הספרייה" ומזינים את הקוד פעם אחת (באייפד האפליקציה שומרת בנפרד מספארי).</li></ol></div>
+    <div id="inst-other" class="hide"><p class="muted small">בתפריט הדפדפן (⋮) בוחרים "התקנת אפליקציה" או "הוספה למסך הבית".</p></div>
+  </div>
+
+  <div class="card">
+    <h2>📴 לקרוא גם בלי אינטרנט</h2>
+    <p class="muted" id="off-status">בודק מה כבר שמור בטאבלט…</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="row"><button id="dl">הורדת כל הספרים לטאבלט</button><span class="muted small" id="dl-info"></span></div>
+    <p class="muted small">ספר שנפתח פעם אחת נשמר מעצמו. ההורדה המלאה (כ-120MB) מביאה את כל הספרים מראש, וכשיוצא ספר חדש או מתעדכן ספר – לוחצים שוב ויורדים רק השינויים.
+      הקלטות השמע וההצגות נשמעות רק עם אינטרנט.</p>
+  </div>
+  <p style="text-align:center"><a class="lnk" href="#" id="forget">שכחת הקוד בטאבלט הזה</a></p>
+</section>
+
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const PAGES = "gn-pages-v1";
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ls = {get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } },
+            set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} },
+            del: k => { try { localStorage.removeItem(k); } catch (_) {} }};
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+async function tryCode(code) {      // בודקים את הקוד על דף קטן (index.html) – אותו קוד פותח את כל הספרייה
+  const t = await (await fetch("index.html", {cache: "no-store"})).text();
+  const D = JSON.parse(t.match(/const D = (\{[\s\S]*?\});/)[1]);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(D.s), iterations: D.r, hash: "SHA-256"},
+                                            base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(D.i)}, key, b64(D.c));
+}
+
+function show() {
+  const has = !!ls.get("kz-app");
+  $("login").classList.toggle("hide", has);
+  $("home").classList.toggle("hide", !has);
+  $("mode").textContent = standalone ? "" : "פתוח בדפדפן";
+  if (has) {
+    try { sessionStorage.setItem("kz", ls.get("kz-app")); } catch (_) {}
+    setupInstall(); offlineStatus();
+  } else $("k").focus();
+}
+
+$("f").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const code = $("k").value.trim();
+  if (!code) return;
+  $("err").textContent = "בודק…";
+  try { await tryCode(code); }
+  catch (e) { $("err").textContent = navigator.onLine ? "קוד שגוי" : "אין אינטרנט – בהתקנה צריך חיבור"; return; }
+  ls.set("kz-app", code);
+  $("err").textContent = "";
+  show();
+});
+
+$("forget").addEventListener("click", ev => {
+  ev.preventDefault();
+  if (!confirm("למחוק את הקוד ואת הספרים השמורים מהטאבלט הזה?")) return;
+  ls.del("kz-app"); ls.del("gn-sha");
+  try { sessionStorage.removeItem("kz"); } catch (_) {}
+  caches.delete(PAGES); caches.delete("gn-media-v1");
+  show();
+});
+
+// ---- התקנה ----
+let deferred = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; setupInstall(); });
+addEventListener("appinstalled", () => $("install").classList.add("hide"));
+function setupInstall() {
+  if (standalone) { $("install").classList.add("hide"); return; }
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  $("install").classList.remove("hide");
+  $("inst-android").classList.toggle("hide", !deferred);
+  $("inst-ios").classList.toggle("hide", !ios || !!deferred);
+  $("inst-other").classList.toggle("hide", ios || !!deferred);
+}
+$("inst-btn").addEventListener("click", async () => {
+  if (!deferred) return;
+  deferred.prompt(); await deferred.userChoice; deferred = null; setupInstall();
+});
+
+// ---- בלי אינטרנט ----
+const WANT = /^(index|xcatalog-zugiut|xknowledge-torah|zugiut-[\w-]+|[0-9a-f]{10})\.html$/;
+async function listFiles() {
+  const r = await fetch("https://api.github.com/repos/yudataub/gan-naul/git/trees/main", {cache: "no-store"});
+  if (!r.ok) throw new Error("list " + r.status);
+  return (await r.json()).tree.filter(x => x.type === "blob" && WANT.test(x.path));
+}
+const abs = p => new URL(p, location.href).href;
+async function offlineStatus() {
+  try {
+    const c = await caches.open(PAGES);
+    const n = (await c.keys()).filter(r => /\.html$/.test(new URL(r.url).pathname) && !r.url.endsWith("/app.html")).length;
+    const when = ls.get("gn-when");
+    $("off-status").textContent = n ? `שמורים בטאבלט ${n} דפים` + (when ? ` (הורדה מלאה אחרונה: ${when})` : "") + "." : "עדיין לא נשמרו ספרים בטאבלט.";
+  } catch (_) { $("off-status").textContent = "הדפדפן הזה לא שומר ספרים לקריאה בלי אינטרנט."; }
+}
+$("dl").addEventListener("click", async () => {
+  const btn = $("dl"); btn.disabled = true;
+  $("dl-info").textContent = "מכין רשימה…";
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const files = await listFiles();
+    const old = JSON.parse(ls.get("gn-sha") || "{}");
+    const c = await caches.open(PAGES);
+    const todo = [];
+    for (const f of files) if (old[f.path] !== f.sha || !(await c.match(abs(f.path)))) todo.push(f);
+    let done = 0, fail = 0;
+    const total = todo.length, sha = {...old};
+    const step = () => { $("bar").style.width = (total ? (done + fail) / total * 100 : 100) + "%";
+                         $("dl-info").textContent = `${done + fail} מתוך ${total}` + (fail ? ` (${fail} נכשלו)` : ""); };
+    step();
+    const queue = todo.slice();
+    async function worker() {
+      while (queue.length) {
+        const f = queue.shift();
+        try {
+          const r = await fetch(f.path, {cache: "reload"});
+          if (!r.ok) throw 0;
+          await c.put(abs(f.path), r);
+          sha[f.path] = f.sha; done++;
+        } catch (_) { fail++; }
+        step();
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    const keep = new Set(files.map(f => f.path));       // ספר שירד מהספרייה – יוצא גם מהטאבלט
+    for (const p of Object.keys(sha)) if (!keep.has(p)) { delete sha[p]; await c.delete(abs(p)); }
+    ls.set("gn-sha", JSON.stringify(sha));
+    if (!fail) ls.set("gn-when", new Date().toLocaleDateString("he-IL"));
+    $("dl-info").textContent = total ? (fail ? `הסתיים, ${fail} נכשלו – אפשר ללחוץ שוב` : "✔ הכול שמור") : "✔ הכול כבר מעודכן";
+  } catch (e) {
+    $("dl-info").textContent = navigator.onLine ? "לא הצלחתי להביא את הרשימה, נסו שוב בעוד רגע" : "צריך אינטרנט להורדה";
+  }
+  btn.disabled = false; offlineStatus();
+});
+
+show();
+})();
+</script>
+</body></html>
