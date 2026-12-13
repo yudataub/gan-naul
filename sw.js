@@ -5,10 +5,13 @@
 // 2. דפים: קודם רשת (עם השהיה קצרה), ואם אין – מהזיכרון. תמונות, גופנים, קובצי PDF מוצפנים: מהזיכרון, ומתעדכנים ברקע.
 // (v2 10.12: מסך מלא)
 // 3. הקלטות (בקשות Range) עוברות ישר לרשת.
+// 4. (13.12.2026) הקלטות וקובצי PDF מ-yudataub.github.io/z-files נטענים מ-www.kol-toda.co.il/z-files (אותו קובץ):
+//    הכתובת של גיטהאב מפנה לשם בכל מקרה, ובסינון כמו רימון היא עלולה להיחסם.
 const PAGES = "gn-pages-v1", MEDIA = "gn-media-v1";
 const SHELL = ["app.html", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png"];
 const INJ = '<script>try{if(!sessionStorage.getItem("kz")){var k=localStorage.getItem("kz-app");if(k)sessionStorage.setItem("kz",k)}}catch(e){}' +
   '(function(){var oc=document.close;document.close=function(){var r=oc.apply(document,arguments);try{' +
+  'document.querySelectorAll("[data-src*=\\"yudataub.github.io/z-files/\\"]").forEach(function(e){e.dataset.src=e.dataset.src.replace("yudataub.github.io/z-files/","www.kol-toda.co.il/z-files/")});' +
   'if(!location.pathname.endsWith("/app.html")&&!document.getElementById("gn-home")){var a=document.createElement("a");a.id="gn-home";a.href=new URL("app.html",self.GN_BASE).href;a.textContent="🏠";a.title="לדף הבית של האפליקציה";' +
   'a.style.cssText="position:fixed;bottom:14px;left:14px;z-index:2147483647;width:48px;height:48px;border-radius:50%;background:#6d28d9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:.85";' +
   'if(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone)document.body.appendChild(a)}}catch(e){}return r}})()</script>';
@@ -82,6 +85,9 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || req.headers.has("range")) return;
   const u = new URL(req.url);
   if (u.protocol !== "https:" && u.protocol !== "http:") return;
+  if (u.hostname === "yudataub.github.io" && u.pathname.startsWith("/z-files/")) {
+    e.respondWith(fetch("https://www.kol-toda.co.il" + u.pathname, {mode: "cors"})); return;
+  }
   const inScope = req.url.startsWith(BASE);
   const isPage = req.mode === "navigate" || req.destination === "document" || req.destination === "iframe" ||
                  /\.html?$/.test(u.pathname) || u.pathname.endsWith("/");
