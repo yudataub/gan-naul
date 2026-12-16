@@ -15,6 +15,9 @@ header p{margin:4px 0 0;color:var(--muted);font:16px/1.6 Heebo,Arial,sans-serif}
 #q{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px Heebo,Arial,sans-serif;margin-bottom:16px}
 .month{font:700 20px Heebo,Arial,sans-serif;color:var(--acc);margin:28px 0 10px;padding:8px 14px;background:var(--soft);border-radius:12px;scroll-margin-top:10px}
 .month small{font-weight:400;font-size:14px;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin:0 0 16px}
+.tabs a{flex:1;text-align:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:700 16px Heebo,Arial,sans-serif}
+.tabs a.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .chips a{padding:6px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:15px Heebo,Arial,sans-serif}
 .chips small{color:var(--muted)}
@@ -74,7 +77,8 @@ form button{margin-top:12px;width:100%;padding:12px;font-size:17px;font-weight:7
 const W = {"s": "Q+RLfxvZ6m1MAKeOIemCNg==", "r": 600000, "i": "vm0XZABpNmml0g3+", "c": "hK9h8vQoeECNsA9hwcDik8G65dGUFjwq/+cf8+TrvtMA6LIYDrfCWCYzpsi6eJNh"};
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let K = null, LIST = [];
+let K = null, LIST = [], SEC = "";            // SEC "wa-" = the section "ווטסאפ ומייל" (16.12.2026)
+const LISTS = {"": [], "wa-": []};
 async function unwrap(code) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
   const kk = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(W.s), iterations:W.r, hash:"SHA-256"}, base,
@@ -91,7 +95,8 @@ const month = h => h.split(" ").slice(1).join(" ");   // "י״ב כסלו תשפ
 const day = h => h.split(" ")[0];
 function list() {
   const q = (document.getElementById("q") || {}).value || "";
-  let out = '<input id="q" placeholder="חיפוש בכותרות…" value="' + esc(q) + '">', cur = "";
+  let out = '<div class="tabs"><a href="#" class="' + (SEC ? "" : "on") + '">✨ סיפורי היום</a><a href="#wa" class="' +
+    (SEC ? "on" : "") + '">💬 ווטסאפ ומייל</a></div>' + '<input id="q" placeholder="חיפוש בכותרות…" value="' + esc(q) + '">', cur = "";
   const first = LIST.filter(x => x.a).slice(-1)[0];
   if (first) out += '<p style="text-align:center"><button class="allbtn" id="pall">▶ השמעה רצופה – מהסיפור הראשון</button></p>';
   const shown = LIST.filter(x => !q || x.title.includes(q) || x.heb.includes(q));
@@ -102,11 +107,11 @@ function list() {
   for (const x of shown) {
     if (month(x.heb) !== cur) { cur = month(x.heb);
       out += '<div class="month" id="mo-' + months.indexOf(cur) + '">📅 ' + esc(cur) + ' <small>· ' + count(cur) + " סיפורים</small></div>"; }
-    const g = x.date.split("-").reverse().join(".");
+    const g = x.date.replace(/^wa-/, "").split("-").reverse().join(".");
     out += '<a class="it" href="#' + x.date + '"><span class="d">' + esc(x.heb) + '</span><span class="t">' + esc(x.title) + (x.a ? " 🎧" : "") +
            ' <small style="color:var(--muted);font:13px Heebo,Arial,sans-serif">' + g + "</small></span></a>";
   }
-  if (!LIST.length) out += "<p>עוד אין כאן סיפורים. הראשון יגיע הערב בעזרת ה'.</p>";
+  if (!LIST.length) out += "<p>עוד אין כאן סיפורים. הראשון יגיע " + (SEC ? "בבוקר" : "הערב") + " בעזרת ה'.</p>";
   const m = document.getElementById("m"); m.innerHTML = out;
   const pa = document.getElementById("pall"); if (pa) pa.onclick = () => play(first.date);
   m.querySelectorAll(".chips a").forEach(a => a.onclick = e => { e.preventDefault();
@@ -117,10 +122,10 @@ async function story(iso) {
   const s = await get(iso + ".json");
   const box = (h, xs, c) => xs && xs.length ? '<div class="box ' + c + '"><b>' + esc(h) + "</b><ul>" + xs.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" : "";
   const i = LIST.findIndex(x => x.date === iso), newer = LIST[i - 1], older = LIST[i + 1];
-  document.getElementById("m").innerHTML = '<article class="story"><a class="back" href="#">← כל הסיפורים</a>' +
+  document.getElementById("m").innerHTML = '<article class="story"><a class="back" href="#' + (SEC ? "wa" : "") + '">← כל הסיפורים</a>' +
     '<div class="ln" style="margin-top:14px">' + esc(s.line || s.heb) + "</div><h2>" + esc(s.title) + "</h2>" +
     (s.audio ? '<div class="play"><button id="pb">🎧 להאזנה לסיפור</button><span id="ps"></span></div>' : "") +
-    s.paras.map(p => "<p>" + esc(p) + "</p>").join("") + box("מה נוצר היום", s.items, "b") +
+    s.paras.map(p => "<p>" + esc(p) + "</p>").join("") + box(SEC ? "רגעים מהיממה" : "מה נוצר היום", s.items, "b") +
     s.plan.map(([h, xs]) => box(h, xs, "")).join("") + '<div class="nav"><span>' +
     (older ? '<a href="#' + older.date + '">→ ' + esc(older.heb) + "</a>" : "") + "</span><span>" +
     (newer ? '<a href="#' + newer.date + '">' + esc(newer.heb) + " ←</a>" : "") + "</span></div></article>";
@@ -213,7 +218,8 @@ au.addEventListener("ended", () => {
 });
 async function route() {
   const h = location.hash.slice(1);
-  try { if (/^\d{4}-\d\d-\d\d$/.test(h)) await story(h); else list(); }
+  SEC = h === "wa" || h.startsWith("wa-") ? "wa-" : ""; LIST = LISTS[SEC];
+  try { if (/^(wa-)?\d{4}-\d\d-\d\d$/.test(h)) await story(h); else list(); }
   catch (_) { document.getElementById("m").innerHTML = "<p>הסיפור לא נמצא.</p>"; }
 }
 async function go(code, quiet) {
@@ -222,7 +228,8 @@ async function go(code, quiet) {
     K = await unwrap(code);
     try { sessionStorage.setItem("kz", code); } catch (_) {}
     document.getElementById("f").hidden = true;
-    LIST = await get("list.json").catch(() => []);
+    LISTS[""] = await get("list.json").catch(() => []);
+    LISTS["wa-"] = await get("wa-list.json").catch(() => []);
     addEventListener("hashchange", route); route();
   } catch (_) {
     document.getElementById("f").hidden = false;
